@@ -1,0 +1,3 @@
+# Keep text line endings at LF so gofmt -l passes on Windows runners.
+* text=auto eol=lf
+*.exe binary
