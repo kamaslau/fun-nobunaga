@@ -1,3 +1,4 @@
 .agents/memories/
 .DS_Store
 dist/
+*.syso
