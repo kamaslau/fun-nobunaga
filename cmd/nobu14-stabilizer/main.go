@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	version     = "0.1.0"
+	version     = "0.1.1"
 	launcherExe = "n14pklauncher.exe"
 	gameExe     = `C:\Program Files (x86)\Steam\steamapps\common\Nobunaga's Ambition Souzou\NOBU14PK.exe`
 	keyGPU      = `Software\Microsoft\DirectX\UserGpuPreferences`

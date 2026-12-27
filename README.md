@@ -3,11 +3,11 @@
 [![License: AGPL-3.0](https://img.shields.io/github/license/kamaslau/fun-nobunaga)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![Language: Go](https://img.shields.io/badge/language-Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Release size](https://img.shields.io/badge/release%20size-2.71%20MB-blue)](https://github.com/kamaslau/fun-nobunaga/releases/latest)
+[![Release size](https://img.shields.io/badge/release%20size-2.87%20MB-blue)](https://github.com/kamaslau/fun-nobunaga/releases/latest)
 [![Release](https://img.shields.io/github/v/release/kamaslau/fun-nobunaga)](https://github.com/kamaslau/fun-nobunaga/releases)
 [![Last commit](https://img.shields.io/github/last-commit/kamaslau/fun-nobunaga)](https://github.com/kamaslau/fun-nobunaga/commits/main)
 
-Version: 0.1.0.
+Version: 0.1.1.
 
 Single self-contained Windows utility (Go standard library only, no runtime) for
 *Nobunaga's Ambition: Souzou with Power Up Kit* (Traditional Chinese, Steam app
@@ -132,7 +132,7 @@ to inspect the tag.
 Adopted zero-cost mitigations:
 
 - PE icon (derived from the Lucide `shield-check` SVG in `winres/icon.svg`),
-  version info `0.1.0.0`, and an `asInvoker` manifest via `go-winres` in both
+  version info `0.1.1.0`, and an `asInvoker` manifest via `go-winres` in both
   local and CI builds. This does not change the signature state (`NotSigned`)
   but reduces heuristic false positives on a resource-less Go executable.
 - If Windows blocks a downloaded copy, remove the tag with
