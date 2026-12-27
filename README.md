@@ -1,5 +1,12 @@
 # Nobu14 Stabilizer
 
+[![License: AGPL-3.0](https://img.shields.io/github/license/kamaslau/fun-nobunaga)](LICENSE)
+[![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
+[![Language: Go](https://img.shields.io/badge/language-Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Release size](https://img.shields.io/badge/release%20size-2.71%20MB-blue)](https://github.com/kamaslau/fun-nobunaga/releases/latest)
+[![Release](https://img.shields.io/github/v/release/kamaslau/fun-nobunaga)](https://github.com/kamaslau/fun-nobunaga/releases)
+[![Last commit](https://img.shields.io/github/last-commit/kamaslau/fun-nobunaga)](https://github.com/kamaslau/fun-nobunaga/commits/main)
+
 Version: 0.1.0.
 
 Single self-contained Windows utility (Go standard library only, no runtime) for
@@ -74,6 +81,7 @@ black screen and audio). The underlying engine defect remains.
 
 ```
 cmd/nobu14-stabilizer/   CLI entry point and display-settings logic
+cmd/nobu14-stabilizer/winres/  Icon (Lucide SVG + PNG), version info and manifest
 internal/win32/          Win32 process/registry wrappers and unit tests
 docs/                    Feature-level implementation notes
 .github/workflows/       CI build and tag-triggered release workflows
@@ -83,12 +91,18 @@ dist/                    Ignored build output (executable and checksums)
 ## Build
 
 ```
+go install github.com/tc-hib/go-winres@v0.3.3
+cd cmd/nobu14-stabilizer && go-winres make && cd ../..
 go build -ldflags="-s -w" -o "dist/Nobu14 Stabilizer.exe" ./cmd/nobu14-stabilizer
 go vet ./...
 go test ./...
 ```
 
-Go 1.27.5 on Windows (amd64), pinned in `go.mod`, no third-party modules. Win32
+`go-winres make` embeds `winres/winres.json` (icon, version info, asInvoker
+manifest) as ignored `*.syso` files in the main package directory. `-H=windowsgui`
+is intentionally omitted because this tool needs a console for its menu.
+
+Go 1.27.5 on Windows (amd64), pinned in `go.mod`, no third-party runtime modules. Win32
 calls use `syscall.SyscallN`, the non-deprecated replacement for the
 `syscall.Syscall*` family. See [docs/win32.md](docs/win32.md) for dependency,
 syscall, registry, and conversion details.
@@ -106,3 +120,31 @@ upload the executable as a workflow artifact.
 same checks, builds the executable, writes `dist/checksums.txt`, and publishes
 both files as a GitHub Release via `softprops/action-gh-release` (requires
 `contents: write` permission).
+
+## Windows distribution and trust
+
+Downloads from a browser or chat carry an NTFS `Zone.Identifier` alternate data
+stream (`ZoneId=3`, Mark-of-the-Web). Without a trusted Authenticode signature,
+Windows SmartScreen may warn on first run. An unsigned release cannot bypass
+that warning by packaging alone; see `os.ReadFile(exePath + ":Zone.Identifier")`
+to inspect the tag.
+
+Adopted zero-cost mitigations:
+
+- PE icon (derived from the Lucide `shield-check` SVG in `winres/icon.svg`),
+  version info `0.1.0.0`, and an `asInvoker` manifest via `go-winres` in both
+  local and CI builds. This does not change the signature state (`NotSigned`)
+  but reduces heuristic false positives on a resource-less Go executable.
+- If Windows blocks a downloaded copy, remove the tag with
+  `Unblock-File`, right-click Properties -> Unblock, or extract the Release ZIP
+  with `Expand-Archive` / `tar.exe` (Explorer's right-click extract preserves
+  `ZoneId=3`).
+
+Deliberately avoided: UPX packing (raises false-positive rates), free
+PowerShell self-signing (untrusted root on other machines), and ZIP-only
+packaging as a SmartScreen workaround.
+
+If Defender still flags the binary, report the false positive to Microsoft
+Security Intelligence (free, typically 1-2 days). For wider public distribution,
+SignPath Foundation free signing, Winget / Scoop publishing, or Azure Trusted
+Signing are the practical next steps.
