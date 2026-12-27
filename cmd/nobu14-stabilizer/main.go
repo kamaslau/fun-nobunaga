@@ -17,6 +17,7 @@ import (
 )
 
 const (
+	version     = "0.1.0"
 	launcherExe = "n14pklauncher.exe"
 	gameExe     = `C:\Program Files (x86)\Steam\steamapps\common\Nobunaga's Ambition Souzou\NOBU14PK.exe`
 	keyGPU      = `Software\Microsoft\DirectX\UserGpuPreferences`
@@ -248,11 +249,12 @@ func showStatus() {
 
 func usage() {
 	fmt.Println()
-	fmt.Println("Nobu14 Stabilizer")
-	fmt.Println("=================")
+	fmt.Printf("Nobu14 Stabilizer v%s\n", version)
+	fmt.Println("=========================")
 	fmt.Println()
 	fmt.Println("Usage:")
 	fmt.Println("  Nobu14 Stabilizer.exe            interactive menu")
+	fmt.Println("  Nobu14 Stabilizer.exe version    print version")
 	fmt.Println("  Nobu14 Stabilizer.exe apply      apply display settings (waits for launcher)")
 	fmt.Println("  Nobu14 Stabilizer.exe clean      restore crash-mitigation settings to original")
 	fmt.Println("  Nobu14 Stabilizer.exe status     show current settings")
@@ -266,8 +268,8 @@ func interactiveMenu() {
 	reader := bufio.NewReader(os.Stdin)
 	for {
 		fmt.Println()
-		fmt.Println("Nobu14 Stabilizer")
-		fmt.Println("=================")
+		fmt.Printf("Nobu14 Stabilizer v%s\n", version)
+		fmt.Println("=========================")
 		fmt.Println("  1) Apply stable settings (windowed / 1920x1080 / highest / hardware)")
 		fmt.Println("  2) Clean up crash-mitigation settings (restore originals)")
 		fmt.Println("  3) Show current status")
@@ -314,6 +316,8 @@ func main() {
 		doClean()
 	case "status":
 		showStatus()
+	case "version":
+		fmt.Printf("Nobu14 Stabilizer v%s\n", version)
 	case "all":
 		doClean()
 		fmt.Println()

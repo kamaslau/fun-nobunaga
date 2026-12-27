@@ -1,5 +1,7 @@
 # Nobu14 Stabilizer
 
+Version: 0.1.0.
+
 Single self-contained Windows utility (Go standard library only, no runtime) for
 *Nobunaga's Ambition: Souzou with Power Up Kit* (Traditional Chinese, Steam app
 292990). It replaces the three earlier tools.
@@ -9,6 +11,7 @@ Nobu14 Stabilizer.exe            interactive menu
 Nobu14 Stabilizer.exe apply      wait for launcher, then write stable settings
 Nobu14 Stabilizer.exe clean      restore original machine-wide settings
 Nobu14 Stabilizer.exe status     show current settings
+Nobu14 Stabilizer.exe version    print version
 Nobu14 Stabilizer.exe all        clean, then apply
 ```
 
