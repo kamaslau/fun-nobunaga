@@ -14,6 +14,11 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      - name: Install go-winres
+        run: go install github.com/tc-hib/go-winres@v0.3.3
+      - name: Generate Windows resources
+        working-directory: cmd/nobu14-stabilizer
+        run: go-winres make
       - name: Check formatting
         shell: bash
         run: |
