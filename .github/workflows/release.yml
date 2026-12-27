@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Vet and test
+        run: |
+          go vet ./...
+          go test ./...
+      - name: Build
+        run: go build -ldflags="-s -w" -o "dist/Nobu14 Stabilizer.exe" ./cmd/nobu14-stabilizer
+      - name: Generate checksum
+        shell: bash
+        run: cd dist && sha256sum "Nobu14 Stabilizer.exe" > checksums.txt
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true
