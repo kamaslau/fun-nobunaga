@@ -3,7 +3,7 @@
 [![License: AGPL-3.0](https://img.shields.io/github/license/kamaslau/fun-nobunaga)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![Language: Go](https://img.shields.io/badge/language-Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Release size](https://img.shields.io/badge/release%20size-2.87%20MB-blue)](https://github.com/kamaslau/fun-nobunaga/releases/latest)
+[![Release size](https://img.shields.io/badge/release%20size-2.73%20MB-blue)](https://github.com/kamaslau/fun-nobunaga/releases/latest)
 [![Release](https://img.shields.io/github/v/release/kamaslau/fun-nobunaga)](https://github.com/kamaslau/fun-nobunaga/releases)
 [![Last commit](https://img.shields.io/github/last-commit/kamaslau/fun-nobunaga)](https://github.com/kamaslau/fun-nobunaga/commits/main)
 
