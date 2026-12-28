@@ -84,6 +84,7 @@ cmd/nobu14-stabilizer/   CLI entry point and display-settings logic
 cmd/nobu14-stabilizer/winres/  Icon (Lucide SVG + PNG), version info and manifest
 internal/win32/          Win32 process/registry wrappers and unit tests
 docs/                    Feature-level implementation notes
+CONTRIBUTING.md          Build, testing, bug reporting, and antivirus false-positive template
 .github/workflows/       CI build and tag-triggered release workflows
 dist/                    Ignored build output (executable and checksums)
 ```
@@ -120,6 +121,11 @@ upload the executable as a workflow artifact.
 same checks, builds the executable, writes `dist/checksums.txt`, and publishes
 both files as a GitHub Release via `softprops/action-gh-release` (requires
 `contents: write` permission).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local build and test steps, the bug
+report template, and the antivirus false-positive report template.
 
 ## Windows distribution and trust
 
