@@ -127,7 +127,8 @@ Downloads from a browser or chat carry an NTFS `Zone.Identifier` alternate data
 stream (`ZoneId=3`, Mark-of-the-Web). Without a trusted Authenticode signature,
 Windows SmartScreen may warn on first run. An unsigned release cannot bypass
 that warning by packaging alone; see `os.ReadFile(exePath + ":Zone.Identifier")`
-to inspect the tag.
+to inspect the tag. See [docs/distribution.md](docs/distribution.md) for the
+full plan and trade-offs.
 
 Adopted zero-cost mitigations:
 
@@ -145,6 +146,13 @@ PowerShell self-signing (untrusted root on other machines), and ZIP-only
 packaging as a SmartScreen workaround.
 
 If Defender still flags the binary, report the false positive to Microsoft
-Security Intelligence (free, typically 1-2 days). For wider public distribution,
-SignPath Foundation free signing, Winget / Scoop publishing, or Azure Trusted
-Signing are the practical next steps.
+Security Intelligence (free, typically 1-2 days); `docs/distribution.md` has
+the exact portal steps and how to find the `Detection name`.
+
+**Code signing policy.** Free code signing for the Windows build is provided by
+SignPath.io, with the certificate provided by SignPath Foundation. Only
+binaries built from this repository's public source by its GitHub Actions
+workflow are submitted for signing. Every signing request is approved manually
+by the maintainer before release. SignPath Foundation application was submitted
+on 2026-12-28. SmartScreen reputation builds over time, so even signed early
+releases may show a first-run warning until reputation accumulates.
