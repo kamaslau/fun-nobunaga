@@ -19,11 +19,13 @@ import (
 )
 
 const (
-	version     = "0.1.1"
-	launcherExe = "n14pklauncher.exe"
-	gameExe     = `C:\Program Files (x86)\Steam\steamapps\common\Nobunaga's Ambition Souzou\NOBU14PK.exe`
-	keyGPU      = `Software\Microsoft\DirectX\UserGpuPreferences`
-	keyCompat   = `Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers`
+	version        = "0.1.1"
+	repoURL        = "https://github.com/kamaslau/fun-nobunaga"
+	legalCopyright = "Copyright (C) kamaslau · AGPL-3.0"
+	launcherExe    = "n14pklauncher.exe"
+	gameExe        = `C:\Program Files (x86)\Steam\steamapps\common\Nobunaga's Ambition Souzou\NOBU14PK.exe`
+	keyGPU         = `Software\Microsoft\DirectX\UserGpuPreferences`
+	keyCompat      = `Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers`
 )
 
 var registrySubKeys = []string{
@@ -249,10 +251,16 @@ func showStatus() {
 	}
 }
 
-func usage() {
+func printBanner() {
 	fmt.Println()
 	fmt.Printf("Nobu14 Stabilizer v%s\n", version)
 	fmt.Println("=========================")
+	fmt.Printf("Repository: %s\n", repoURL)
+	fmt.Printf("Copyright:  %s\n", legalCopyright)
+}
+
+func usage() {
+	printBanner()
 	fmt.Println()
 	fmt.Println("Usage:")
 	fmt.Println("  Nobu14 Stabilizer.exe            interactive menu")
@@ -268,10 +276,9 @@ func usage() {
 
 func interactiveMenu() {
 	reader := bufio.NewReader(os.Stdin)
+	printBanner()
 	for {
 		fmt.Println()
-		fmt.Printf("Nobu14 Stabilizer v%s\n", version)
-		fmt.Println("=========================")
 		fmt.Println("  1) Apply stable settings (windowed / 1920x1080 / highest / hardware)")
 		fmt.Println("  2) Clean up crash-mitigation settings (restore originals)")
 		fmt.Println("  3) Show current status")

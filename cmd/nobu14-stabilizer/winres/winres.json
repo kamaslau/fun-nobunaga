@@ -22,11 +22,12 @@
         },
         "info": {
           "0409": {
+            "Comments": "https://github.com/kamaslau/fun-nobunaga",
             "CompanyName": "kamaslau",
             "FileDescription": "Nobu14 Stabilizer",
             "FileVersion": "0.1.1",
             "InternalName": "nobu14-stabilizer",
-            "LegalCopyright": "AGPL-3.0; kamaslau",
+            "LegalCopyright": "Copyright (C) kamaslau · AGPL-3.0",
             "OriginalFilename": "Nobu14 Stabilizer.exe",
             "ProductName": "Nobu14 Stabilizer",
             "ProductVersion": "0.1.1"
