@@ -36,6 +36,22 @@ Nobu14 Stabilizer.exe version   打印版本
 Nobu14 Stabilizer.exe all       先 clean，再 apply
 ```
 
+> **注意（PowerShell）**：文件名含空格（`Nobu14 Stabilizer.exe`）。在
+> PowerShell 中调用时，必须用引号包裹整个文件名，并配合 `&` 调用符或使用完整
+> 路径，例如：
+>
+> ```powershell
+> # 在 dist 目录下调用
+> & ".\Nobu14 Stabilizer.exe" version
+>
+> # 或在任意目录使用完整路径
+> & "C:\Users\kamas\Apps\fun-nobunaga\dist\Nobu14 Stabilizer.exe" version
+> ```
+>
+> 若省略引号，PowerShell 会把 `Nobu14` 拆出来当作命令名，报“术语 'Nobu14' 不会
+> 被识别为 cmdlet、函数、脚本文件或可执行程序的名称”。另外 PowerShell 默认不从
+> 当前目录搜索可执行文件，相对路径需带 `.\` 前缀。
+
 工作流：
 
 1. 在 Steam 中点击 **Play**，等待启动器出现。
@@ -48,6 +64,19 @@ Nobu14 Stabilizer.exe all       先 clean，再 apply
 工具可以在 Steam 启动前先打开；它会最多等待启动器 180 秒。启动器每次启动都会
 重置显示值，因此每次开游戏都要重复第 2 步，游戏内选择的全视窗也会在下次启动
 时丢失。
+
+### 直接双击运行
+
+无需命令行，直接在文件管理器中双击 `dist/Nobu14 Stabilizer.exe` 即可。程序会
+打开交互式菜单，默认选中选项 1（`apply`），直接按 Enter 确认，等待输出
+`SUCCESS` 即完成设置。
+
+由于双击后工具会最多等待启动器 180 秒，两种使用顺序都可以：
+
+- **先点 Steam 的 Play**，等启动器出现后再双击并按 Enter；
+- 或者**先双击按 Enter**，工具进入等待状态后再启动游戏，180 秒内出现启动器即可。
+
+若系统弹出用户账户控制（UAC）或 SmartScreen 提示，确认文件来源可信后再放行。
 
 ### 更多参考
 
@@ -84,6 +113,23 @@ Nobu14 Stabilizer.exe version   print version
 Nobu14 Stabilizer.exe all       clean, then apply
 ```
 
+> **Note (PowerShell)**: the filename contains a space (`Nobu14 Stabilizer.exe`).
+> In PowerShell, always quote the entire filename and use the `&` call operator or a
+> full path, for example:
+>
+> ```powershell
+> # Invoke from the dist directory
+> & ".\Nobu14 Stabilizer.exe" version
+>
+> # Or use the full path from any directory
+> & "C:\Users\kamas\Apps\fun-nobunaga\dist\Nobu14 Stabilizer.exe" version
+> ```
+>
+> Without quotes, PowerShell splits `Nobu14` into a command name and reports that
+> the term 'Nobu14' is not recognized as a cmdlet, function, script file, or
+> executable. PowerShell also does not search the current directory for executables
+> by default, so relative paths need the `.\` prefix.
+
 Workflow:
 
 1. Click **Play** in Steam and wait for the launcher.
@@ -96,6 +142,22 @@ Workflow:
 The tool can be started before Steam; it waits up to 180 s for the launcher. The
 launcher resets display values on every start, so step 2 must be repeated each
 session and the in-game Full Window choice is lost on the next launch.
+
+### Running by double-click
+
+No command line is needed — double-click `dist/Nobu14 Stabilizer.exe` in the file
+manager. The program opens the interactive menu with option 1 (`apply`) selected by
+default; press Enter to confirm and wait for `SUCCESS`.
+
+Since the tool waits up to 180 s for the launcher after it starts, either order works:
+
+- **Click Steam's Play first**, wait for the launcher, then double-click and press
+  Enter;
+- or **double-click and press Enter first**, let the tool enter its wait state, then
+  start the game — the launcher will be picked up within 180 s.
+
+If a User Account Control (UAC) or SmartScreen prompt appears, confirm the file
+source is trusted before allowing it to run.
 
 ### Further reference
 
