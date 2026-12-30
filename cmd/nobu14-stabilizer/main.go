@@ -50,7 +50,7 @@ var displayValues = []dwordSetting{
 // Timing rationale: see README.md ("Stable settings").
 const (
 	launcherInitDelay = 3500 * time.Millisecond
-	processWaitLimit  = 120 * time.Second
+	processWaitLimit  = 180 * time.Second
 	pollInterval      = 300 * time.Millisecond
 	secondPassDelay   = 800 * time.Millisecond
 )
@@ -143,7 +143,7 @@ func doApply() bool {
 	info := win32.FindProcess(launcherExe)
 	if info == nil {
 		fmt.Println("Launcher not running. Waiting for it to start...")
-		fmt.Println("(Start the game from Steam when ready. Timeout: 120s)")
+		fmt.Println("(Start the game from Steam when ready. Timeout: 180s)")
 		deadline := time.Now().Add(processWaitLimit)
 		for info == nil && time.Now().Before(deadline) {
 			time.Sleep(pollInterval)

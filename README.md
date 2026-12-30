@@ -45,7 +45,7 @@ Nobu14 Stabilizer.exe all       先 clean，再 apply
 4. 可选：开始选单加载后，进入 **开始选单 → 各种设定 → 环境设定 → 视窗模式 →
    全视窗**，即可切全屏游玩且不崩溃。
 
-工具可以在 Steam 启动前先打开；它会最多等待启动器 120 秒。启动器每次启动都会
+工具可以在 Steam 启动前先打开；它会最多等待启动器 180 秒。启动器每次启动都会
 重置显示值，因此每次开游戏都要重复第 2 步，游戏内选择的全视窗也会在下次启动
 时丢失。
 
@@ -93,7 +93,7 @@ Workflow:
 4. Optional: after the start menu loads, navigate to **Start Menu → Settings →
    Display Settings → Window Mode → Full Window** to play in fullscreen safely.
 
-The tool can be started before Steam; it waits up to 120 s for the launcher. The
+The tool can be started before Steam; it waits up to 180 s for the launcher. The
 launcher resets display values on every start, so step 2 must be repeated each
 session and the in-game Full Window choice is lost on the next launch.
 

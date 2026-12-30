@@ -77,7 +77,7 @@ waits for that reset, then writes and verifies:
 Value encoding: `WINDOW_MODE` 0 = fullscreen, 1 = windowed; `CG_QUALITY` 2 =
 highest; `HW_CURSOR` 1 = hardware. Timing: `apply` waits until 3.5 s after
 launcher start (reset occurs at about 2.4 s), polls every 0.3 s while waiting up
-to 120 s, and re-verifies 0.8 s after writing.
+to 180 s, and re-verifies 0.8 s after writing.
 
 Both registry keys are written in the 64-bit view:
 `HKCU\Software\TecmoKoei\NOBU14PK_TC\Configs` and
