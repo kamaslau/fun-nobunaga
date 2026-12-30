@@ -57,9 +57,10 @@ more exact the details, the faster the cause can be confirmed and reported to
 Microsoft. Fill every field you can; leave unknown fields as `UNKNOWN` rather
 than guessing.
 
-The maintainer uses [docs/distribution.md](docs/distribution.md) and the free
-Microsoft Security Intelligence portal to report false positives. You do not
-need to submit to Microsoft yourself.
+The maintainer uses
+[.agents/skills/distribution/SKILL.md](.agents/skills/distribution/SKILL.md) and
+the free Microsoft Security Intelligence portal to report false positives. You do
+not need to submit to Microsoft yourself.
 
 ### Template
 
@@ -141,4 +142,4 @@ same way Defender does.
 - Run `gofmt`, `go vet ./...`, and `go test ./...` before opening a pull
   request.
 - Do not add UPX packing or local PowerShell self-signing; see
-  [docs/distribution.md](docs/distribution.md).
+  [.agents/skills/distribution/SKILL.md](.agents/skills/distribution/SKILL.md).

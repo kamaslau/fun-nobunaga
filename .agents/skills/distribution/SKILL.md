@@ -1,50 +1,42 @@
-# Distribution and trust plan
+---
+name: distribution
+description: "Windows distribution and trust procedure for Nobu14 Stabilizer: Mark-of-the-Web, SmartScreen vs Defender, false-positive submission, GitHub Actions signing, and SignPath Foundation vs Azure Trusted Signing."
+allowed-tools: Bash, Read, Edit, Write, Glob, Grep
+---
 
-This document records how the Windows executable is distributed without
-triggering SmartScreen warnings or antivirus false positives, and the
-trade-offs behind each decision.
+# Windows distribution and signing procedure
 
-## Scope
+This skill is the authoritative process for distributing the Windows
+executable without triggering SmartScreen warnings or antivirus false
+positives.
 
-`Nobu14 Stabilizer.exe` is a small, self-contained Go executable (standard
-library only) distributed as a GitHub Release artifact. The goal is to reduce
-first-run friction for unknown users while keeping distribution costs at zero.
+## Problem and root cause
 
-## Root cause: Mark-of-the-Web
+Downloads from a browser or chat attach an NTFS alternate data stream
+`Zone.Identifier` with `ZoneId=3` (Mark-of-the-Web). The same binary is clean on
+the build machine but can warn or be blocked after download. Two distinct
+outcomes are driven by this tag:
 
-The same binary is clean on the build machine but can warn or be blocked after
-download because Windows attaches a hidden NTFS alternate data stream named
-`Zone.Identifier` with `ZoneId=3` (downloaded from the internet). This is the
-Mark-of-the-Web (MOTW). It can be inspected with:
-
-```go
-raw, err := os.ReadFile(exePath + ":Zone.Identifier")
-```
-
-MOTW explains two distinct outcomes:
-
-- **SmartScreen** (the "Windows protected your PC" screen) is driven by file
-  reputation and publisher trust.
+- **SmartScreen** ("Windows protected your PC") is driven by file reputation and
+  publisher trust.
 - **Microsoft Defender Antivirus** (silent quarantine or deletion) is driven by
   heuristic/ML detections and cloud reputation.
 
-Packaging alone does not fix either. Explore-right-click extraction preserves
+Packaging alone does not fix either. Explorer right-click extraction preserves
 `ZoneId=3` on the extracted executable; `Expand-Archive` / `tar.exe` and
-`Unblock-File` remove it. Users typically extract with Explorer, so relying on
+`Unblock-File` remove it. Since users typically extract with Explorer,
 command-line extraction is not a viable mitigation.
 
 ## Adopted zero-cost mitigations
 
-- `go-winres` embeds the Lucide `shield-check` icon, version info `0.1.1.0`,
-  and an `asInvoker` manifest. It does not change the signature state
-  (`NotSigned`), but it reduces heuristic false positives on a resource-less Go
-  console executable.
-- No UPX packing. UPX materially raises false-positive rates and is
-  deliberately avoided for user-facing builds.
-- No free PowerShell self-signing. The generated root certificate is not
-  trusted on other machines, so it does not help public distribution.
-- No ZIP-only workaround. It cannot remove MOTW for the common extraction
-  path.
+- `go-winres` embeds the Lucide `shield-check` icon, version info, and
+  an `asInvoker` manifest. It does not change the signature state (`NotSigned`)
+  but reduces heuristic false positives on a resource-less Go console executable.
+- No UPX packing: it materially raises false-positive rates for user-facing
+  builds.
+- No free PowerShell self-signing: the generated root certificate is not trusted
+  on other machines, so it does not help public distribution.
+- No ZIP-only workaround: it cannot remove MOTW for the common extraction path.
 
 If a user still hits a SmartScreen block on a downloaded copy, remove the tag
 with `Unblock-File`, right-click Properties -> Unblock, or extract the ZIP with
@@ -53,17 +45,16 @@ with `Unblock-File`, right-click Properties -> Unblock, or extract the ZIP with
 ## Microsoft Defender false-positive report
 
 When Defender flags the binary, submit it to the free Microsoft Security
-Intelligence sample submission portal: <https://www.microsoft.com/en-us/wdsi/filesubmission>.
-
-Procedure:
+Intelligence sample submission portal:
+<https://www.microsoft.com/en-us/wdsi/filesubmission>.
 
 1. Sign in (required to track the case).
 2. Submit as a **software developer**.
 3. Upload the exact flagged file (a rebuild from the same commit is acceptable
    if the original was quarantined).
 4. Answer **No** to "Do you believe this file contains malware?".
-5. Select the Defender product that produced the detection
-   (`Microsoft Defender Antivirus`).
+5. Select the Defender product that produced the detection (`Microsoft Defender
+   Antivirus`).
 6. Fill the required `Detection name` with the exact threat name from Windows
    Security -> Protection history, or from PowerShell:
 
@@ -76,24 +67,24 @@ Procedure:
 7. Add the Defender definition version (recommended) and background notes to
    `Additional information`.
 
-Results are tracked at <https://www.microsoft.com/en-us/wdsi/submissionhistory>.
-If the determination is disputed, use the developer contact form on the
-submission results page.
+Results are tracked at
+<https://www.microsoft.com/en-us/wdsi/submissionhistory>. If the determination
+is disputed, use the developer contact form on the submission results page.
 
 ## Signing automation in GitHub Actions
 
 Signing can be fully automated in `release.yml`. The false-positive report
 itself has no public API for individual/open-source submissions: the WDSI
-portal is interactive and requires sign-in. The practical split is:
+portal is interactive and requires sign-in.
 
-- **Automated:** build, `go-winres` resources, signing, hash calculation,
-  release upload.
+- **Automated:** build, `go-winres` resources, signing, hash calculation, release
+  upload.
 - **Semi-automated:** produce `submission-info.txt` (hash, file name, version,
   detection name, definition version) and keep the final WDSI upload as one
   human step.
 
-For enterprise subscriptions (Defender for Endpoint Plan 2 / Defender XDR),
-file submissions are also available through Microsoft Graph
+For enterprise subscriptions (Defender for Endpoint Plan 2 / Defender XDR), file
+submissions are also available through Microsoft Graph
 (`security.fileThreatSubmission`) with an Entra app registration and the
 `ThreatSubmission.ReadWrite.All` permission.
 
@@ -127,8 +118,7 @@ Post-approval configuration and release flow:
    `signpath/github-action-submit-signing-request`, approve the request in
    `app.signpath.io`, then publish the signed artifact.
 
-The repository code signing policy lives in `README.md` ("Windows distribution
-and trust") and states the required SignPath attribution.
+The repository code signing policy states the required SignPath attribution.
 
 ## Azure Trusted Signing vs SignPath Foundation
 
@@ -140,8 +130,8 @@ certificates for individuals are limited to the USA and Canada; organizations
 are supported in the USA, Canada, the EU, and the UK.
 
 SignPath Foundation was chosen because the project is open source and qualifies
-for the free program. Azure Trusted Signing is only the fallback if the
-SignPath application is not approved or eligibility cannot be met.
+for the free program. Azure Trusted Signing is the fallback if the SignPath
+application is not approved or eligibility cannot be met.
 
 ## Caveat: SmartScreen reputation
 

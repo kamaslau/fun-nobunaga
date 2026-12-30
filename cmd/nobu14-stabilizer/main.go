@@ -2,7 +2,8 @@
 
 // Command nobu14-stabilizer writes verified display settings for Nobu14.
 // See README.md for usage, registry values, crash findings, and build steps.
-// Distribution, signing, and false-positive reporting plan: see docs/distribution.md.
+// Distribution, signing, and false-positive reporting plan:
+// see .agents/skills/distribution/SKILL.md.
 package main
 
 import (
