@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	version        = "0.1.1"
+	version        = "0.2.0"
 	repoURL        = "https://github.com/kamaslau/fun-nobunaga"
 	legalCopyright = "Copyright (C) kamaslau · AGPL-3.0"
 	launcherExe    = "n14pklauncher.exe"
