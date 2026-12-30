@@ -51,6 +51,20 @@ upload the executable as a workflow artifact.
 `dist/checksums.txt`, and publishes both files via `softprops/action-gh-release`
 (requires `contents: write` permission).
 
+## Game path resolution
+
+`gameExe` is resolved at startup instead of being hard-coded. Priority order:
+
+1. `--game <path>` command-line override.
+2. `NOBU14_GAME_PATH` environment variable.
+3. Steam library discovery: `SteamPath` from HKCU/HKLM, then
+   `steamapps/libraryfolders.vdf` and `appmanifest_292990.acf`.
+4. The default `C:\Program Files (x86)\Steam\steamapps\common\Nobunaga's Ambition Souzou\NOBU14PK.exe`.
+
+`requireGameExe` exits with a clear error when the resolved path is missing.
+The launcher watcher still matches `n14pklauncher.exe` by process name and is
+independent of the resolved game path.
+
 ## Documentation and comments
 
 - `README.md` is bilingual zh/en and holds only the problem statement and usage.

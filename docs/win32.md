@@ -19,11 +19,13 @@ memory alive for the duration of the native call.
 ## Registry coupling
 
 `OpenKey` opens HKCU subkeys in the 64-bit view (`KEY_WOW64_64KEY`, `0x0100`)
-because the game's config keys exist only there. `RegKey` exposes DWORD and
-NUL-terminated UTF-16LE `REG_SZ` reads/writes plus value deletion. `GetString`
-bounds the query at 64 KiB and returns `false` when the value is absent,
-oversized, or not a `REG_SZ`; `SetString` encodes with `syscall.UTF16FromString`
-and `binary.LittleEndian.PutUint16`.
+because the game's config keys exist only there. `OpenKeyAt` generalizes this to
+a supplied root handle (`HKEYCurrentUser` or `HKEYLocalMachine`) so the launcher
+can read Steam installation paths from both HKCU and HKLM. `RegKey` exposes
+DWORD and NUL-terminated UTF-16LE `REG_SZ` reads/writes plus value deletion.
+`GetString` bounds the query at 64 KiB and returns `false` when the value is
+absent, oversized, or not a `REG_SZ`; `SetString` encodes with
+`syscall.UTF16FromString` and `binary.LittleEndian.PutUint16`.
 
 ## Process lookup and time conversion
 

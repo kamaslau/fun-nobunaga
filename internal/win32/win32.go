@@ -36,10 +36,12 @@ const (
 	th32csSnapProcess              = 0x00000002
 	processQueryLimitedInformation = 0x00001000
 
-	hkeyCurrentUser = 0x80000001
-	keyQueryValue   = 0x0001
-	keySetValue     = 0x0002
-	key64BitView    = 0x0100 // KEY_WOW64_64KEY
+	HKEYCurrentUser  = 0x80000001
+	HKEYLocalMachine = 0x80000002
+
+	keyQueryValue = 0x0001
+	keySetValue   = 0x0002
+	key64BitView  = 0x0100 // KEY_WOW64_64KEY
 
 	regDword = 4
 	regSZ    = 1
@@ -76,10 +78,16 @@ type RegKey struct{ h uintptr }
 
 // OpenKey opens a HKCU subkey in the 64-bit registry view.
 func OpenKey(subPath string) (*RegKey, error) {
+	return OpenKeyAt(HKEYCurrentUser, subPath)
+}
+
+// OpenKeyAt opens a subkey under the given root handle in the 64-bit
+// registry view. The root must be HKEYCurrentUser or HKEYLocalMachine.
+func OpenKeyAt(root uintptr, subPath string) (*RegKey, error) {
 	var hKey uintptr
 	p := mustUTF16Ptr(subPath)
 	ret, _, _ := syscall.SyscallN(procRegOpenKeyExW.Addr(),
-		hkeyCurrentUser, uintptr(unsafe.Pointer(p)), 0,
+		root, uintptr(unsafe.Pointer(p)), 0,
 		keyQueryValue|keySetValue|key64BitView, uintptr(unsafe.Pointer(&hKey)))
 	if ret != errOk {
 		return nil, fmt.Errorf("open %s: errno %d", subPath, ret)

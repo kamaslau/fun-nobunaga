@@ -27,6 +27,25 @@ Kit，Steam 应用 292990，[游戏商店页](https://store.steampowered.com/app
 
 ### 使用方法
 
+1. **下载最新版本**：前往
+   [GitHub Releases](https://github.com/kamaslau/fun-nobunaga/releases/latest)，
+   在 Assets 中下载最新的免安装可执行程序 `Nobu14 Stabilizer.exe`。它是单文件
+   工具，下载后即可使用，无需安装任何运行时。
+2. **双击运行**：把 `Nobu14 Stabilizer.exe` 放到任意目录，在文件管理器中直接
+   双击。程序会打开交互式菜单，默认选中选项 1（`apply`），直接按 Enter 确认，
+   等待输出 `SUCCESS` 即完成设置。
+
+由于双击后工具会最多等待启动器 180 秒，两种使用顺序都可以：
+
+- **先点 Steam 的 Play**，等启动器出现后再双击并按 Enter；
+- 或者**先双击按 Enter**，工具进入等待状态后再启动游戏，180 秒内出现启动器即可。
+
+若系统弹出用户账户控制（UAC）或 SmartScreen 提示，确认文件来源可信后再放行。
+
+#### 命令行模式
+
+命令行模式适合需要精确控制、自动化执行或查看状态等场景。可用命令如下：
+
 ```
 Nobu14 Stabilizer.exe           交互式菜单
 Nobu14 Stabilizer.exe apply     等待启动器，然后写入稳定设置
@@ -34,7 +53,10 @@ Nobu14 Stabilizer.exe clean     恢复原始的全局设置
 Nobu14 Stabilizer.exe status    显示当前设置
 Nobu14 Stabilizer.exe version   打印版本
 Nobu14 Stabilizer.exe all       先 clean，再 apply
+Nobu14 Stabilizer.exe --game <path>  指定 NOBU14PK.exe 路径
 ```
+
+未指定 `--game` 时，工具会按 `NOBU14_GAME_PATH`、Steam 库、默认安装路径的顺序自动查找 `NOBU14PK.exe`。
 
 > **注意（PowerShell）**：文件名含空格（`Nobu14 Stabilizer.exe`）。在
 > PowerShell 中调用时，必须用引号包裹整个文件名，并配合 `&` 调用符或使用完整
@@ -55,28 +77,10 @@ Nobu14 Stabilizer.exe all       先 clean，再 apply
 工作流：
 
 1. 在 Steam 中点击 **Play**，等待启动器出现。
-2. 运行 `Nobu14 Stabilizer.exe apply`（或双击后按 Enter，默认选项 1），等待
-   `SUCCESS`。
+2. 运行 `Nobu14 Stabilizer.exe apply`，等待 `SUCCESS`。
 3. 启动游戏，它会以 1920×1080 窗口模式启动。
 4. 可选：开始选单加载后，进入 **开始选单 → 各种设定 → 环境设定 → 视窗模式 →
    全视窗**，即可切全屏游玩且不崩溃。
-
-工具可以在 Steam 启动前先打开；它会最多等待启动器 180 秒。启动器每次启动都会
-重置显示值，因此每次开游戏都要重复第 2 步，游戏内选择的全视窗也会在下次启动
-时丢失。
-
-### 直接双击运行
-
-无需命令行，直接在文件管理器中双击 `dist/Nobu14 Stabilizer.exe` 即可。程序会
-打开交互式菜单，默认选中选项 1（`apply`），直接按 Enter 确认，等待输出
-`SUCCESS` 即完成设置。
-
-由于双击后工具会最多等待启动器 180 秒，两种使用顺序都可以：
-
-- **先点 Steam 的 Play**，等启动器出现后再双击并按 Enter；
-- 或者**先双击按 Enter**，工具进入等待状态后再启动游戏，180 秒内出现启动器即可。
-
-若系统弹出用户账户控制（UAC）或 SmartScreen 提示，确认文件来源可信后再放行。
 
 ### 更多参考
 
@@ -104,6 +108,30 @@ standard library and requires no runtime.
 
 ### Usage
 
+1. **Download the latest version**: go to the
+   [GitHub Releases](https://github.com/kamaslau/fun-nobunaga/releases/latest) page
+   and download the latest portable executable `Nobu14 Stabilizer.exe` from Assets.
+   It is a single-file tool and needs no runtime to run.
+2. **Run by double-click**: place `Nobu14 Stabilizer.exe` in any directory and
+   double-click it in the file manager. The program opens the interactive menu with
+   option 1 (`apply`) selected by default; press Enter to confirm and wait for
+   `SUCCESS`.
+
+Since the tool waits up to 180 s for the launcher after it starts, either order works:
+
+- **Click Steam's Play first**, wait for the launcher, then double-click and press
+  Enter;
+- or **double-click and press Enter first**, let the tool enter its wait state, then
+  start the game — the launcher will be picked up within 180 s.
+
+If a User Account Control (UAC) or SmartScreen prompt appears, confirm the file
+source is trusted before allowing it to run.
+
+#### Command-line mode
+
+Command-line mode is for scenarios that need precise control, automation, or status
+checks. Available commands:
+
 ```
 Nobu14 Stabilizer.exe           interactive menu
 Nobu14 Stabilizer.exe apply     wait for launcher, then write stable settings
@@ -111,7 +139,11 @@ Nobu14 Stabilizer.exe clean     restore original machine-wide settings
 Nobu14 Stabilizer.exe status    show current settings
 Nobu14 Stabilizer.exe version   print version
 Nobu14 Stabilizer.exe all       clean, then apply
+Nobu14 Stabilizer.exe --game <path>  override NOBU14PK.exe path
 ```
+
+Without `--game`, the tool locates `NOBU14PK.exe` in order: `NOBU14_GAME_PATH`,
+Steam libraries, then the default install path.
 
 > **Note (PowerShell)**: the filename contains a space (`Nobu14 Stabilizer.exe`).
 > In PowerShell, always quote the entire filename and use the `&` call operator or a
@@ -133,31 +165,10 @@ Nobu14 Stabilizer.exe all       clean, then apply
 Workflow:
 
 1. Click **Play** in Steam and wait for the launcher.
-2. Run `Nobu14 Stabilizer.exe apply` (or double-click and press Enter — option 1
-   is the default), wait for `SUCCESS`.
+2. Run `Nobu14 Stabilizer.exe apply`, wait for `SUCCESS`.
 3. Start the game; it launches windowed at 1920x1080.
 4. Optional: after the start menu loads, navigate to **Start Menu → Settings →
    Display Settings → Window Mode → Full Window** to play in fullscreen safely.
-
-The tool can be started before Steam; it waits up to 180 s for the launcher. The
-launcher resets display values on every start, so step 2 must be repeated each
-session and the in-game Full Window choice is lost on the next launch.
-
-### Running by double-click
-
-No command line is needed — double-click `dist/Nobu14 Stabilizer.exe` in the file
-manager. The program opens the interactive menu with option 1 (`apply`) selected by
-default; press Enter to confirm and wait for `SUCCESS`.
-
-Since the tool waits up to 180 s for the launcher after it starts, either order works:
-
-- **Click Steam's Play first**, wait for the launcher, then double-click and press
-  Enter;
-- or **double-click and press Enter first**, let the tool enter its wait state, then
-  start the game — the launcher will be picked up within 180 s.
-
-If a User Account Control (UAC) or SmartScreen prompt appears, confirm the file
-source is trusted before allowing it to run.
 
 ### Further reference
 

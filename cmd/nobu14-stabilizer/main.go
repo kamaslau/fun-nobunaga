@@ -23,14 +23,150 @@ const (
 	repoURL        = "https://github.com/kamaslau/fun-nobunaga"
 	legalCopyright = "Copyright (C) kamaslau · AGPL-3.0"
 	launcherExe    = "n14pklauncher.exe"
-	gameExe        = `C:\Program Files (x86)\Steam\steamapps\common\Nobunaga's Ambition Souzou\NOBU14PK.exe`
+	defaultGameExe = `C:\Program Files (x86)\Steam\steamapps\common\Nobunaga's Ambition Souzou\NOBU14PK.exe`
 	keyGPU         = `Software\Microsoft\DirectX\UserGpuPreferences`
 	keyCompat      = `Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers`
 )
 
+// gameExe is resolved at startup from --game, NOBU14_GAME_PATH, Steam
+// libraries, or the default install path.
+var gameExe = defaultGameExe
+
 var registrySubKeys = []string{
 	`Software\TecmoKoei\NOBU14PK_TC\Configs`,
 	`Software\TecmoKoei\NOBU14_TC\Configs`,
+}
+
+// fileExists reports whether path exists.
+func fileExists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
+}
+
+// requireGameExe aborts when the resolved game executable is missing, so
+// clean/status never operate against an unknown path.
+func requireGameExe() {
+	if !fileExists(gameExe) {
+		fmt.Fprintln(os.Stderr, "ERROR: game executable not found:", gameExe)
+		fmt.Fprintln(os.Stderr, "Set --game <path> or NOBU14_GAME_PATH if the game is not in a Steam library.")
+		os.Exit(1)
+	}
+}
+
+// steamRoots returns Steam installation roots from HKCU and HKLM.
+func steamRoots() []string {
+	var roots []string
+	addRoot := func(root uintptr, subPath string) {
+		key, err := win32.OpenKeyAt(root, subPath)
+		if err != nil {
+			return
+		}
+		defer key.Close()
+		if v, ok := key.GetString("SteamPath"); ok && v != "" {
+			roots = append(roots, v)
+		}
+	}
+	addRoot(win32.HKEYCurrentUser, `Software\Valve\Steam`)
+	addRoot(win32.HKEYLocalMachine, `SOFTWARE\WOW6432Node\Valve\Steam`)
+	addRoot(win32.HKEYLocalMachine, `SOFTWARE\Valve\Steam`)
+	return roots
+}
+
+// unescapeVDF converts the escaped backslashes used by Steam VDF files into
+// literal backslashes.
+func unescapeVDF(s string) string {
+	return strings.ReplaceAll(s, "\\\\", "\\")
+}
+
+// quotedValueAfterKey returns the quoted string that follows a quoted key in
+// a Steam VDF/acf file.
+func quotedValueAfterKey(content, key string) (string, bool) {
+	keyToken := `"` + key + `"`
+	idx := strings.Index(content, keyToken)
+	if idx < 0 {
+		return "", false
+	}
+	rest := content[idx+len(keyToken):]
+	q1 := strings.Index(rest, `"`)
+	if q1 < 0 {
+		return "", false
+	}
+	rest = rest[q1+1:]
+	q2 := strings.Index(rest, `"`)
+	if q2 < 0 {
+		return "", false
+	}
+	return unescapeVDF(rest[:q2]), true
+}
+
+// libraryPaths reads libraryfolders.vdf and returns every library root.
+func libraryPaths(root string) []string {
+	data, err := os.ReadFile(filepath.Join(root, "steamapps", "libraryfolders.vdf"))
+	if err != nil {
+		return nil
+	}
+	content := string(data)
+	var paths []string
+	for {
+		v, ok := quotedValueAfterKey(content, "path")
+		if !ok {
+			break
+		}
+		paths = append(paths, v)
+		idx := strings.Index(content, v)
+		if idx < 0 {
+			break
+		}
+		content = content[idx+len(v):]
+	}
+	return paths
+}
+
+// findGameExeInLibrary checks a Steam library for the game, preferring the
+// app manifest install directory and falling back to the common name.
+func findGameExeInLibrary(lib string) string {
+	manifest := filepath.Join(lib, "steamapps", "appmanifest_292990.acf")
+	if data, err := os.ReadFile(manifest); err == nil {
+		if dir, ok := quotedValueAfterKey(string(data), "installdir"); ok && dir != "" {
+			exe := filepath.Join(lib, "steamapps", "common", dir, "NOBU14PK.exe")
+			if fileExists(exe) {
+				return exe
+			}
+		}
+	}
+	exe := filepath.Join(lib, "steamapps", "common", "Nobunaga's Ambition Souzou", "NOBU14PK.exe")
+	if fileExists(exe) {
+		return exe
+	}
+	return ""
+}
+
+// resolveGameExe selects the game path in priority order: --game flag,
+// NOBU14_GAME_PATH, Steam libraries, then the default install path.
+func resolveGameExe(override string) string {
+	if override != "" {
+		if fileExists(override) {
+			return override
+		}
+		fmt.Fprintln(os.Stderr, "WARN: --game path not found, trying other sources:", override)
+	}
+	if env := strings.TrimSpace(os.Getenv("NOBU14_GAME_PATH")); env != "" {
+		if fileExists(env) {
+			return env
+		}
+		fmt.Fprintln(os.Stderr, "WARN: NOBU14_GAME_PATH not found, trying Steam discovery:", env)
+	}
+	for _, root := range steamRoots() {
+		for _, lib := range libraryPaths(root) {
+			if exe := findGameExeInLibrary(lib); exe != "" {
+				return exe
+			}
+		}
+		if exe := findGameExeInLibrary(root); exe != "" {
+			return exe
+		}
+	}
+	return defaultGameExe
 }
 
 type dwordSetting struct {
@@ -83,6 +219,7 @@ func mustOpen(path string) *win32.RegKey {
 }
 
 func capture() *originalState {
+	requireGameExe()
 	gpu := mustOpen(keyGPU)
 	defer gpu.Close()
 	comp := mustOpen(keyCompat)
@@ -186,6 +323,7 @@ func doApply() bool {
 // doClean restores all crash-mitigation settings to their original values.
 // See README.md ("Startup crash") for experiment history and backup location.
 func doClean() {
+	requireGameExe()
 	ensureBackup()
 	gpu := mustOpen(keyGPU)
 	comp := mustOpen(keyCompat)
@@ -216,6 +354,7 @@ func doClean() {
 }
 
 func showStatus() {
+	requireGameExe()
 	gpu := mustOpen(keyGPU)
 	comp := mustOpen(keyCompat)
 	defer gpu.Close()
@@ -269,6 +408,7 @@ func usage() {
 	fmt.Println("  Nobu14 Stabilizer.exe clean      restore crash-mitigation settings to original")
 	fmt.Println("  Nobu14 Stabilizer.exe status     show current settings")
 	fmt.Println("  Nobu14 Stabilizer.exe all        clean, then apply display settings")
+	fmt.Println("  Nobu14 Stabilizer.exe --game <path>  override NOBU14PK.exe path")
 	fmt.Println()
 	fmt.Println("Note: launching in fullscreen crashes. Start windowed at 1920x1080,")
 	fmt.Println("then switch to fullscreen in-game if desired. 'clean' undoes experiments.")
@@ -312,12 +452,33 @@ func interactiveMenu() {
 	}
 }
 
+// parseArgs separates the command from the optional --game override.
+func parseArgs() (cmd, gameOverride string) {
+	for i := 1; i < len(os.Args); i++ {
+		arg := os.Args[i]
+		switch {
+		case arg == "--game" || arg == "-game":
+			if i+1 < len(os.Args) {
+				gameOverride = os.Args[i+1]
+				i++
+			}
+		case strings.HasPrefix(arg, "--game="):
+			gameOverride = strings.TrimPrefix(arg, "--game=")
+		case !strings.HasPrefix(arg, "-") && cmd == "":
+			cmd = strings.ToLower(arg)
+		}
+	}
+	return cmd, gameOverride
+}
+
 func main() {
-	if len(os.Args) < 2 {
+	cmd, gameOverride := parseArgs()
+	gameExe = resolveGameExe(gameOverride)
+
+	if cmd == "" {
 		interactiveMenu()
 		return
 	}
-	cmd := strings.ToLower(os.Args[1])
 	switch cmd {
 	case "apply":
 		doApply()
