@@ -1,7 +1,5 @@
 # Nobu14 Stabilizer
 
-**[中文](#中文)** · **[English](#english)**
-
 [![License: AGPL-3.0](https://img.shields.io/github/license/kamaslau/fun-nobunaga)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![Language: Go](https://img.shields.io/badge/language-Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
@@ -9,12 +7,17 @@
 [![Release](https://img.shields.io/github/v/release/kamaslau/fun-nobunaga)](https://github.com/kamaslau/fun-nobunaga/releases)
 [![Last commit](https://img.shields.io/github/last-commit/kamaslau/fun-nobunaga)](https://github.com/kamaslau/fun-nobunaga/commits/main)
 
+**[中文](#中文)** · **[English](#english)**
+
+![Nobunaga's Ambition: Souzou](docs/images/steam-souzou-header.jpg)
+![Nobunaga's Ambition: Souzou Power Up Kit](docs/images/steam-power-up-kit-header.jpg)
+
 ## 中文
 
 ### 解决什么问题
 
 《信长之野望 14：创造 威力加强版》（Nobunaga's Ambition: Souzou with Power Up
-Kit，Steam 应用 292990）在**全屏启动时会崩溃**：进入 CG 转 3D 的过程中，在
+Kit，Steam 应用 292990，[游戏商店页](https://store.steampowered.com/app/292990/NOBUNAGAS_AMBITION_Souzou/)，[威力加强版商店页](https://store.steampowered.com/app/344120/Nobunagas_Ambition_Souzou_Power_Up_Kit/)）在**全屏启动时会崩溃**：进入 CG 转 3D 的过程中，在
 `NOBU14PK.exe+0x7a73a` 发生空指针写入（`0xC0000005`）。只要游戏在菜单界面之后
 手动切换为全屏，就可以稳定运行，因此崩溃只发生在“启动即全屏”这一条路径上。
 
@@ -57,10 +60,13 @@ Windows 分发与签名流程见
 
 ### Problem solved
 
-Nobunaga's Ambition: Souzou with Power Up Kit (Steam app 292990) **crashes when it
-starts in fullscreen**: during the CG-to-3D hand-off, a NULL write occurs at
-`NOBU14PK.exe+0x7a73a` (`0xC0000005`). Switching to fullscreen manually after the
-menu loads runs stably, so the crash only affects the "start in fullscreen" path.
+Nobunaga's Ambition: Souzou with Power Up Kit (Steam app 292990, [game store
+page](https://store.steampowered.com/app/292990/NOBUNAGAS_AMBITION_Souzou/),
+[Power Up Kit store page](https://store.steampowered.com/app/344120/Nobunagas_Ambition_Souzou_Power_Up_Kit/))
+**crashes when it starts in fullscreen**: during the CG-to-3D hand-off, a NULL
+write occurs at `NOBU14PK.exe+0x7a73a` (`0xC0000005`). Switching to fullscreen
+manually after the menu loads runs stably, so the crash only affects the "start
+in fullscreen" path.
 
 This project is a **single-file, zero-dependency Windows utility** that writes a
 set of verified windowed display settings on every launch, starting the game in
